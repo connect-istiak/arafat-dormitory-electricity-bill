@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b63">
+<title>আরাফাত ছাত্রাবাস বিদ্যুৎ বিল ক্যালকুলেটর</title>
+<style>
+:root{font-family:system-ui,"Noto Sans Bengali",sans-serif;color:#172b3d;background:#f2f6fa}
+*{box-sizing:border-box}body{margin:0;padding:22px 14px 36px}
+main{max-width:460px;margin:auto}.hero{background:linear-gradient(140deg,#123b63,#197c86);color:white;padding:25px 22px;border-radius:22px}
+h1{font-size:23px;margin:0 0 7px}.hero p{margin:0;color:#d9edf2;font-size:14px}
+.panel{background:white;border-radius:18px;padding:20px;margin-top:16px;box-shadow:0 5px 22px #193b5910}
+label{display:block;font-weight:700;margin-bottom:9px}
+input{width:100%;font:inherit;font-size:21px;padding:14px;border:1.5px solid #cbd7e2;border-radius:12px;outline:none}
+input:focus{border-color:#187d88;box-shadow:0 0 0 3px #187d8818}
+button{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:16px;margin-top:13px;background:#146f7c;color:white}
+button.secondary{background:#eaf0f5;color:#23415a;margin-top:9px}
+.error{color:#b42318;font-size:13px;margin-top:9px;min-height:18px}
+.result{display:none}.result h2{font-size:18px;margin:0 0 12px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1f4;font-size:14px}
+.line span:last-child{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.total{margin-top:13px;padding:16px;border-radius:14px;background:#e9f5f3}
+.total small{color:#35645f}.amount{font-size:30px;font-weight:800;color:#08766d;margin-top:3px}
+.note{font-size:12px;color:#647789;line-height:1.65;margin:16px 4px}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <h1>আরাফাত ছাত্রাবাস বিদ্যুৎ বিল ক্যালকুলেটর</h1>
+    <p>ইউনিট লিখুন, মুহূর্তেই বিল হিসাব করুন</p>
+  </header>
+  <section class="panel">
+    <label for="units">বিদ্যুৎ ব্যবহারের পরিমাণ (ইউনিট)</label>
+    <input id="units" type="number" min="0" max="300" step="any" inputmode="decimal" placeholder="যেমন: 100">
+    <button id="calc">বিল হিসাব করুন</button>
+    <button class="secondary" id="clear">মুছে ফেলুন</button>
+    <div class="error" id="error" aria-live="polite"></div>
+  </section>
+  <section class="panel result" id="result" aria-live="polite">
+    <h2>আপনার বিলের বিবরণ</h2>
+    <div class="line"><span>ব্যবহৃত ইউনিট</span><span id="rUnits"></span></div>
+    <div class="line"><span>এনার্জি চার্জ</span><span id="energy"></span></div>
+    <div class="line"><span>ডিমান্ড চার্জ</span><span>৳ ৮৪.০০</span></div>
+    <div class="line"><span>উপমোট</span><span id="subtotal"></span></div>
+    <div class="line"><span>VAT (৫%)</span><span id="vat"></span></div>
+    <div class="line"><span>রাউন্ড করার আগের বিল</span><span id="before"></span></div>
+    <div class="total">
+      <small>সর্বমোট পরিশোধযোগ্য বিল</small>
+      <div class="amount" id="final"></div>
+    </div>
+  </section>
+  <p class="note">ইউনিট রেট: ০–৭৫ = ৳৫.২৬, ৭৬–২০০ = ৳৮.৫০, ২০১–৩০০ = ৳৯.১০। ডিমান্ড চার্জ ৳৮৪ এবং উপমোটের ওপর VAT ৫%। দশমিক থাকলে পরবর্তী পূর্ণ টাকায় উঠবে। ৩০০ ইউনিটের বেশি হলে এই ক্যালকুলেটর হিসাব করবে না।</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const money = n => '৳ ' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+$('calc').addEventListener('click',()=>{
+  const raw=$('units').value.trim(), u=Number(raw);
+  $('error').textContent='';
+  if(raw==='' || !Number.isFinite(u) || u<0 || u>300){
+    $('result').style.display='none';
+    $('error').textContent='অনুগ্রহ করে ০ থেকে ৩০০-এর মধ্যে সঠিক ইউনিট লিখুন।';
+    return;
+  }
+  let energy;
+  if(u<=75) energy=u*5.26;
+  else if(u<=200) energy=75*5.26+(u-75)*8.50;
+  else energy=75*5.26+125*8.50+(u-200)*9.10;
+  const subtotal=energy+84, vat=subtotal*.05, before=subtotal+vat;
+  const final=Math.ceil(before-1e-10);
+  $('rUnits').textContent=u.toLocaleString('en-US')+' ইউনিট';
+  $('energy').textContent=money(energy);
+  $('subtotal').textContent=money(subtotal);
+  $('vat').textContent=money(vat);
+  $('before').textContent=money(before);
+  $('final').textContent='৳ '+final.toLocaleString('en-US');
+  $('result').style.display='block';
+});
+$('clear').addEventListener('click',()=>{
+  $('units').value='';$('error').textContent='';$('result').style.display='none';$('units').focus();
+});
+$('units').addEventListener('keydown',e=>{if(e.key==='Enter')$('calc').click()});
+</script>
+</body>
+</html>
